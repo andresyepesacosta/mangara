@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mangara · Repostería de autor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,30..100,0..1;1,9..144,300..600,30..100,0..1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body style="background-color: rgb(231, 228, 225);">
+
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="configurator.jsx"></script>
+
+<script type="text/babel">
+
+
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "palette": ["#f5b5a0", "#e89882", "#fdfaf6", "#3a2a26"],
+  "displayFont": "Fraunces",
+  "bodyFont": "Inter",
+  "warmth": 1
+} /*EDITMODE-END*/;
+
+const FONT_PAIRS = {
+  Fraunces: { import: 'Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,30..100,0..1;1,9..144,300..600,30..100,0..1', stack: "'Fraunces', Georgia, serif" },
+  'Cormorant Garamond': { import: 'Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400', stack: "'Cormorant Garamond', Georgia, serif" },
+  'Playfair Display': { import: 'Playfair+Display:ital,wght@0,400;0,500;1,400;1,500', stack: "'Playfair Display', Georgia, serif" },
+  'DM Serif Display': { import: 'DM+Serif+Display:ital@0;1', stack: "'DM Serif Display', Georgia, serif" }
+};
+const BODY_FONTS = {
+  Inter: { import: 'Inter:wght@300;400;500;600', stack: "'Inter', system-ui, sans-serif" },
+  Manrope: { import: 'Manrope:wght@300;400;500;600', stack: "'Manrope', system-ui, sans-serif" },
+  'Plus Jakarta Sans': { import: 'Plus+Jakarta+Sans:wght@300;400;500;600', stack: "'Plus Jakarta Sans', system-ui, sans-serif" }
+};
+
+const WHATSAPP = '573197236482';
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+  // Inject font imports + apply tokens
+  React.useEffect(() => {
+    const links = [
+    `https://fonts.googleapis.com/css2?family=${FONT_PAIRS[t.displayFont].import}&display=swap`,
+    `https://fonts.googleapis.com/css2?family=${BODY_FONTS[t.bodyFont].import}&display=swap`];
+
+    const els = links.map((href) => {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet';l.href = href;
+      document.head.appendChild(l);
+      return l;
+    });
+    return () => els.forEach((e) => e.remove());
+  }, [t.displayFont, t.bodyFont]);
+
+  const cssVars = {
+    '--display': FONT_PAIRS[t.displayFont].stack,
+    '--sans': BODY_FONTS[t.bodyFont].stack,
+    '--coral': t.palette[0],
+    '--coral-deep': t.palette[1],
+    '--coral-dark': shadeHex(t.palette[1], -20),
+    '--bg': t.warmth === 0 ? '#fafafa' : t.warmth === 1 ? '#fdfaf6' : '#f9f0e6',
+    '--bg-warm': t.warmth === 0 ? '#f3f1ee' : t.warmth === 1 ? '#f8ede4' : '#f3e0cf',
+    '--bg-cream': t.warmth === 0 ? '#ece9e3' : t.warmth === 1 ? '#f3e7da' : '#ecd5be',
+    '--ink-soft': t.palette[3]
+  };
+
+  return (
+    <div style={cssVars}>
+      <Nav />
+      <Hero />
+      <Marquee />
+      <Catalog />
+      <ConfiguratorSection />
+      <Gallery />
+      <Process />
+      <Testimonials />
+      <Contact />
+
+      <TweaksPanel>
+        <TweakSection label="Paleta" />
+        <TweakColor
+          label="Tonos"
+          value={t.palette}
+          options={[
+          ["#f5b5a0", "#e89882", "#fdfaf6", "#3a2a26"],
+          ["#fadcc9", "#d99cae", "#fdfaf6", "#3a2a26"],
+          ["#f5b5a0", "#7a4e3f", "#fdfaf6", "#1a1a1a"],
+          ["#e8c4a0", "#c9a878", "#fdfaf6", "#3a2a26"],
+          ["#f5b5a0", "#e89882", "#1a1a1a", "#fdfaf6"]]
+          }
+          onChange={(v) => setTweak('palette', v)} />
+        <TweakRadio
+          label="Calidez del fondo"
+          value={t.warmth}
+          options={[{ label: 'Frío', value: 0 }, { label: 'Cálido', value: 1 }, { label: 'Cálido+', value: 2 }]}
+          onChange={(v) => setTweak('warmth', v)} />
+
+        <TweakSection label="Tipografía" />
+        <TweakSelect
+          label="Display"
+          value={t.displayFont}
+          options={Object.keys(FONT_PAIRS)}
+          onChange={(v) => setTweak('displayFont', v)} />
+        <TweakSelect
+          label="Body"
+          value={t.bodyFont}
+          options={Object.keys(BODY_FONTS)}
+          onChange={(v) => setTweak('bodyFont', v)} />
+      </TweaksPanel>
+    </div>);
+
+}
+
+function shadeHex(hex, percent) {
+  const num = parseInt(hex.replace('#', ''), 16);
+  let r = (num >> 16) + percent;
+  let g = (num >> 8 & 0x00FF) + percent;
+  let b = (num & 0x0000FF) + percent;
+  r = Math.max(0, Math.min(255, r));
+  g = Math.max(0, Math.min(255, g));
+  b = Math.max(0, Math.min(255, b));
+  return '#' + (r << 16 | g << 8 | b).toString(16).padStart(6, '0');
+}
+
+function Nav() {
+  return (
+    <nav className="nav" style={{ backgroundColor: "rgb(237, 227, 227)" }}>
+      <a className="nav-brand" href="#top">
+        <img src="assets/logo-mangara.png" alt="Mangara" style={{ borderRadius: "50px", objectFit: "fill", width: "36px", height: "36px" }} />
+        <span className="nav-brand-name">Man<em>g</em>ara</span>
+      </a>
+      <div className="nav-links">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#disena">Diseña tu torta</a>
+        <a href="#galeria">Galería</a>
+        <a href="#proceso">Proceso</a>
+      </div>
+      <a className="nav-cta" href="#disena">Empezar pedido →</a>
+    </nav>);
+
+}
+
+function Hero() {
+  return (
+    <section className="hero" id="top" data-screen-label="01 Hero">
+      <div className="wrap">
+        <div className="hero-grid">
+          <div>
+            <div className="hero-mark" style={{ marginBottom: 32 }}>
+              <span className="dot"></span>
+              <span>REPOSTERÍA DE AUTOR</span>
+            </div>
+            <h1 className="display hero-title">
+              Tortas que<br />
+              cuentan <em>historias</em>,<br />
+              hechas a tu medida.
+            </h1>
+            <div style={{ display: 'flex', gap: 16, marginTop: 48, flexWrap: 'wrap' }}>
+              <a href="#disena" className="btn btn-primary">
+                Diseñar mi torta <span className="btn-arrow">→</span>
+              </a>
+              <a href="#catalogo" className="btn btn-ghost">Ver catálogo</a>
+            </div>
+          </div>
+          <div className="hero-meta">
+            <div className="ph hero-photo" data-label="HERO · TORTA SIGNATURE"></div>
+            <p className="lede" style={{ margin: 0 }}>
+              Cada torta es una pieza única. Tú eliges el tamaño, los sabores,
+              el color, los detalles. Nosotros la convertimos en el centro
+              de tu celebración.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>);
+
+}
+
+function Marquee() {
+  const items = ['Bodas', '·', 'Quinceaños', '·', 'Bautizos', '·', 'Aniversarios', '·', 'Eventos privados', '·', 'Baby showers', '·'];
+  return (
+    <div className="marquee" aria-hidden="true">
+      <div className="marquee-track">
+        <span>{items.map((w, i) => <span key={i} className={w === '·' ? 'sep' : ''}>{w}</span>)}</span>
+        <span>{items.map((w, i) => <span key={'b' + i} className={w === '·' ? 'sep' : ''}>{w}</span>)}</span>
+      </div>
+    </div>);
+
+}
+
+function Catalog() {
+  const items = [
+  { feature: true, name: 'Torta Mariposa', sub: 'Tres pisos · flores frescas · acuarela', price: 'desde $480.000', label: 'TORTA SIGNATURE' },
+  { name: 'Naked floral', sub: 'Bizcocho rústico · frutos rojos', price: 'desde $220.000', label: 'NAKED' },
+  { name: 'Buttercream texturizado', sub: 'Pinceladas · pétalos comestibles', price: 'desde $260.000', label: 'BUTTERCREAM' },
+  { name: 'Cupcakes Mangara', sub: 'Caja por 12 · sabores a elección', price: 'desde $96.000', label: 'CUPCAKES' },
+  { name: 'Mesa de postres', sub: 'Mini tortas · macarons · brownies', price: 'desde $640.000', label: 'MESA DULCE' },
+  { name: 'Torta de aniversario', sub: 'Dos pisos · detalles en oro', price: 'desde $340.000', label: 'ANIVERSARIO' }];
+
+  return (
+    <section id="catalogo" data-screen-label="02 Catálogo">
+      <div className="wrap">
+        <div className="section-head">
+          <span className="eyebrow">Catálogo</span>
+          <h2 className="display" style={{ fontSize: 'clamp(40px, 5vw, 64px)' }}>
+            Nuestras <em>creaciones</em>.
+          </h2>
+          <p className="lede"> 
+
+
+          </p>
+        </div>
+
+        <div className="catalog-grid">
+          {items.map((it, i) =>
+          <article key={i} className={`cat-card ${it.feature ? 'feature' : ''}`}>
+              <div className="ph" data-label={it.label}></div>
+              <div className="meta">
+                <div>
+                  <h3>{it.name}</h3>
+                  <p>{it.sub}</p>
+                </div>
+                <span className="price">{it.price}</span>
+              </div>
+            </article>
+          )}
+        </div>
+      </div>
+    </section>);
+
+}
+
+function ConfiguratorSection() {
+  return (
+    <section id="disena" data-screen-label="03 Configurador" style={{ background: 'var(--bg-warm)' }}>
+      <div className="wrap">
+        <div className="section-head">
+          <span className="eyebrow">Diseña tu torta</span>
+          <h2 className="display" style={{ fontSize: 'clamp(40px, 5vw, 64px)' }}>
+            Imagínala. <em>Compártela.</em>
+          </h2>
+          <p className="lede">
+            Arma tu torta paso a paso. Verás cómo va tomando forma en tiempo real,
+            descarga la ficha como imagen y envíanosla por WhatsApp para confirmar
+            sabores, fecha y entrega.
+          </p>
+        </div>
+        <Configurator whatsappNumber={WHATSAPP} />
+      </div>
+    </section>);
+
+}
+
+function Gallery() {
+  const labels = ['BODA · CARTAGENA', 'CUMPLEAÑOS · 30', 'NAKED · BAUTIZO', 'TRES PISOS · FLORAL', 'BUTTERCREAM', 'BABY SHOWER'];
+  return (
+    <section id="galeria" data-screen-label="04 Galería">
+      <div className="wrap">
+        <div className="section-head">
+          <span className="eyebrow">Galería</span>
+          <h2 className="display" style={{ fontSize: 'clamp(40px, 5vw, 64px)' }}>
+            Trabajos <em>recientes</em>.
+          </h2>
+        </div>
+        <div className="gallery">
+          {labels.map((l, i) =>
+          <div key={i} className={`ph g${i + 1}`} data-label={l}></div>
+          )}
+        </div>
+      </div>
+    </section>);
+
+}
+
+function Process() {
+  const steps = [
+  { n: '01', t: 'Diseñas', d: 'Usa el configurador o escríbenos. Cuéntanos tu evento, los sabores que sueñas y la fecha.' },
+  { n: '02', t: 'Cotizamos', d: 'Te enviamos la propuesta con el diseño detallado y el valor en menos de 24 horas.' },
+  { n: '03', t: 'Confirmamos', d: 'Apartamos tu fecha con un anticipo del 50%. Ajustamos detalles y referencias visuales.' },
+  { n: '04', t: 'Entregamos', d: 'Llevamos tu torta el día del evento, montada y lista para protagonizar el momento.' }];
+
+  return (
+    <section id="proceso" className="process" data-screen-label="05 Proceso">
+      <div className="wrap">
+        <div className="section-head">
+          <span className="eyebrow">Cómo trabajamos</span>
+          <h2 className="display" style={{ fontSize: 'clamp(40px, 5vw, 64px)' }}>
+            De la idea<br />al <em>momento</em>.
+          </h2>
+        </div>
+        <div className="process-grid">
+          {steps.map((s) =>
+          <div key={s.n} className="process-step">
+              <div className="process-step-num">{s.n}</div>
+              <h3>{s.t}</h3>
+              <p>{s.d}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>);
+
+}
+
+function Testimonials() {
+  const t = [
+  { q: 'No fue solo una torta, fue el momento más fotografiado de la boda. Cada detalle estuvo perfecto.',
+    who: 'Valentina & Daniel', what: 'Boda · Hacienda San Mateo' },
+  { q: 'Pedí algo muy específico para los 50 de mi mamá. Lo entendieron a la primera y superaron las expectativas.',
+    who: 'Camila Restrepo', what: 'Cumpleaños · 50 años' },
+  { q: 'Llevamos tres pedidos con Mangara. La calidad es consistente, el servicio impecable y los sabores… increíbles.',
+    who: 'Andrea & Felipe', what: 'Aniversario · Tercer pedido' }];
+
+  return (
+    <section data-screen-label="06 Testimonios">
+      <div className="wrap">
+        <div className="section-head">
+          <span className="eyebrow">Lo que dicen</span>
+          <h2 className="display" style={{ fontSize: 'clamp(40px, 5vw, 64px)' }}>
+            Historias <em>compartidas</em>.
+          </h2>
+        </div>
+        <div className="testimonial-grid">
+          {t.map((it, i) =>
+          <div key={i} className="testimonial">
+              <blockquote>{it.q}</blockquote>
+              <cite>
+                <strong>{it.who}</strong>
+                <span>{it.what}</span>
+              </cite>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>);
+
+}
+
+function Contact() {
+  return (
+    <section id="contacto" className="contact" data-screen-label="07 Contacto">
+      <div className="wrap">
+        <div className="contact-grid">
+          <div>
+            <span className="eyebrow" style={{ color: 'var(--coral)' }}>Hablemos</span>
+            <h2 className="display" style={{ fontSize: 'clamp(48px, 7vw, 96px)', marginTop: 16 }}>
+              Cuéntanos<br />tu <em>celebración</em>.
+            </h2>
+            <p className="lede" style={{ color: 'rgba(253,250,246,0.7)', marginTop: 24 }}>
+              Respondemos en menos de 24 horas. Reservamos fecha con un mes de
+              anticipación para bodas y eventos grandes.
+            </p>
+          </div>
+
+          <div className="contact-info">
+            <div className="contact-row">
+              <span className="k">WhatsApp</span>
+              <span className="v"><a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener">+57 319 723 6482</a></span>
+            </div>
+            <div className="contact-row">
+              <span className="k">Email</span>
+              <span className="v"><a href="mailto:hola@mangara.co">maggycarmo@hotmail.com</a></span>
+            </div>
+            <div className="contact-row">
+              <span className="k">Instagram</span>
+              <span className="v"><a href="#">@mangara.reposteria</a></span>
+            </div>
+            <div className="contact-row">
+              <span className="k">Atención</span>
+              <span className="v">Lun – Sáb · 9:00 a 18:00</span>
+            </div>
+
+            <a href="#disena" className="btn btn-coral" style={{ marginTop: 8, alignSelf: 'flex-start' }}>
+              Diseñar mi torta <span className="btn-arrow">→</span>
+            </a>
+          </div>
+        </div>
+
+        <div className="foot">
+          <span>© 2026 Mangara Repostería</span>
+          <span>HECHO CON CUIDADO · MEDELLIN, COLOMBIA</span>
+        </div>
+      </div>
+    </section>);
+
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+
+</body>
+</html>
