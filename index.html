@@ -137,8 +137,8 @@ function Nav() {
   return (
     <nav className="nav" style={{ backgroundColor: "rgb(237, 227, 227)" }}>
       <a className="nav-brand" href="#top">
-        <img src="assets/logo-mangara.png" alt="Mangara" style={{ borderRadius: "50px", objectFit: "fill", width: "36px", height: "36px" }} />
-        <span className="nav-brand-name">Man<em>g</em>ara</span>
+        <img src="assets/logo-mangara.png" alt="Mangara" style={{ width: '48px', height: '48px', objectFit: 'contain' }} />
+        <span className="nav-brand-name">Man<em>g</em>ara<span style={{display:'block', fontFamily:'var(--sans)', fontSize:9, letterSpacing:'0.22em', textTransform:'uppercase', color:'var(--coral-dark)', fontWeight:500, marginTop:-2}}>Repostería</span></span>
       </a>
       <div className="nav-links">
         <a href="#catalogo">Catálogo</a>
@@ -174,7 +174,7 @@ function Hero() {
             </div>
           </div>
           <div className="hero-meta">
-            <div className="ph hero-photo" data-label="HERO · TORTA SIGNATURE"></div>
+            <img src="assets/hero-lemon.jpg" alt="Torta signature Mangara" className="hero-photo" style={{width:'100%', aspectRatio:'3/4', objectFit:'cover', borderRadius:4}} />
             <p className="lede" style={{ margin: 0 }}>
               Cada torta es una pieza única. Tú eliges el tamaño, los sabores,
               el color, los detalles. Nosotros la convertimos en el centro
@@ -201,12 +201,12 @@ function Marquee() {
 
 function Catalog() {
   const items = [
-  { feature: true, name: 'Torta Mariposa', sub: 'Tres pisos · flores frescas · acuarela', price: 'desde $480.000', label: 'TORTA SIGNATURE' },
-  { name: 'Naked floral', sub: 'Bizcocho rústico · frutos rojos', price: 'desde $220.000', label: 'NAKED' },
-  { name: 'Buttercream texturizado', sub: 'Pinceladas · pétalos comestibles', price: 'desde $260.000', label: 'BUTTERCREAM' },
-  { name: 'Cupcakes Mangara', sub: 'Caja por 12 · sabores a elección', price: 'desde $96.000', label: 'CUPCAKES' },
-  { name: 'Mesa de postres', sub: 'Mini tortas · macarons · brownies', price: 'desde $640.000', label: 'MESA DULCE' },
-  { name: 'Torta de aniversario', sub: 'Dos pisos · detalles en oro', price: 'desde $340.000', label: 'ANIVERSARIO' }];
+  { feature: true, name: 'Torta personalizada', sub: 'Buttercream · rosetas · perlas · lazos', img: 'assets/cake-pink-tall.jpg' },
+  { name: 'Torta corazón', sub: 'Forma corazón · buttercream · detalles dorados', img: 'assets/cake-heart-mint.jpg' },
+  { name: 'Torta floral', sub: 'Flores frescas · crema de limón · romero', img: 'assets/cake-gerbera.jpg' },
+  { name: 'Box de postres', sub: 'Cookies · trifle · galletas decoradas', img: 'assets/treats-board.jpg' },
+  { name: 'Box regalo', sub: 'Donuts glaseados · presentación especial', img: 'assets/donuts-box.jpg' },
+  { name: 'Torta temática', sub: 'Diseño a medida · fondant · figuras modeladas', img: 'assets/cake-farm.jpg' }];
 
   return (
     <section id="catalogo" data-screen-label="02 Catálogo">
@@ -225,13 +225,16 @@ function Catalog() {
         <div className="catalog-grid">
           {items.map((it, i) =>
           <article key={i} className={`cat-card ${it.feature ? 'feature' : ''}`}>
-              <div className="ph" data-label={it.label}></div>
+              <div style={{overflow:'hidden', borderRadius:4}}>
+                <img src={it.img} alt={it.name} style={{width:'100%', aspectRatio: it.feature ? '4/5' : '4/5', objectFit:'cover', transition:'transform .6s cubic-bezier(.2,.8,.2,1)'}} 
+                  onMouseOver={e => e.currentTarget.style.transform='scale(1.03)'}
+                  onMouseOut={e => e.currentTarget.style.transform='scale(1)'} />
+              </div>
               <div className="meta">
                 <div>
                   <h3>{it.name}</h3>
                   <p>{it.sub}</p>
                 </div>
-                <span className="price">{it.price}</span>
               </div>
             </article>
           )}
@@ -263,7 +266,14 @@ function ConfiguratorSection() {
 }
 
 function Gallery() {
-  const labels = ['BODA · CARTAGENA', 'CUMPLEAÑOS · 30', 'NAKED · BAUTIZO', 'TRES PISOS · FLORAL', 'BUTTERCREAM', 'BABY SHOWER'];
+  const gallery = [
+    { img: 'assets/cake-pink-tall.jpg', cls: 'g1' },
+    { img: 'assets/cookies-board.jpg', cls: 'g2' },
+    { img: 'assets/cake-heart-mint.jpg', cls: 'g3' },
+    { img: 'assets/treats-overhead.jpg', cls: 'g4' },
+    { img: 'assets/hero-lemon.jpg', cls: 'g5' },
+    { img: 'assets/cake-farm.jpg', cls: 'g6' },
+  ];
   return (
     <section id="galeria" data-screen-label="04 Galería">
       <div className="wrap">
@@ -272,10 +282,19 @@ function Gallery() {
           <h2 className="display" style={{ fontSize: 'clamp(40px, 5vw, 64px)' }}>
             Trabajos <em>recientes</em>.
           </h2>
+          <p className="lede">
+            Conoce más de nuestro trabajo en{' '}
+            <a href="https://www.instagram.com/mangara.reposteria/" target="_blank" rel="noopener"
+               style={{color:'var(--coral-dark)', textDecoration:'underline'}}>@mangara.reposteria</a>
+          </p>
         </div>
         <div className="gallery">
-          {labels.map((l, i) =>
-          <div key={i} className={`ph g${i + 1}`} data-label={l}></div>
+          {gallery.map((g, i) =>
+          <div key={i} className={g.cls} style={{overflow:'hidden', borderRadius:4}}>
+            <img src={g.img} alt="" style={{width:'100%', height:'100%', objectFit:'cover', transition:'transform .6s cubic-bezier(.2,.8,.2,1)'}}
+              onMouseOver={e => e.currentTarget.style.transform='scale(1.04)'}
+              onMouseOut={e => e.currentTarget.style.transform='scale(1)'} />
+          </div>
           )}
         </div>
       </div>
